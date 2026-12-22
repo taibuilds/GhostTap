@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/banner.svg" alt="GhostTap. Lets coding agents use your Expo app on a real iPhone" width="100%">
+  <img src=".github/ghosttap-banner.svg" alt="GhostTap. Lets coding agents use your Expo app on a real iPhone" width="100%">
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ You need Expo SDK 57 or newer, a development build and Node 22 or newer. GhostTa
 **1. Add the package**
 
 ```
-npm install github:taibuilds/ghosttap
+npm install github:taibuilds/GhostTap
 ```
 
 **2. Start it in your root layout**
