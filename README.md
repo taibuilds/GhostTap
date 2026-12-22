@@ -10,26 +10,24 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT_license-C026D3?style=for-the-badge" alt="MIT license"></a>
 </p>
 
-I build my apps with AI coding agents, on Windows, with a real iPhone and no Mac. My agents could write a whole screen, but they couldn't see it. I still had to open the app, tap around and describe what was broken.
+I build my apps on Windows with a real iPhone and no Mac, and most of the code gets written by AI agents these days. That works well until something looks off on the phone, because the agent has no idea. It can write a whole screen without ever seeing it, so I'd end up opening the app myself, tapping through everything and typing out what was wrong.
 
-So I made GhostTap. **It gives my agent eyes and a finger.** It can look at my app on my iPhone, tap buttons, type, swipe and take screenshots, then fix what's wrong before telling me it's done.
+I looked for something that would let the agent check for itself, but what I found either needed a cable to set up or its own server running next to Expo. I just wanted it to work with the dev build I already had open, so I ended up making GhostTap.
 
-- **No cable and no Mac.** I keep my phone and computer on the same Wi-Fi, and that's it.
-- **No extra server.** I used the Expo dev server that's already running.
-- **Works with any agent** that can run terminal commands, like Claude Code, Codex or Cursor.
-- **Touches, not shortcuts.** I send taps through iOS like a finger would, instead of calling your `onPress` directly.
-- **Development only.** I keep it out of release builds.
+It's a small native module plus a command line tool. Your agent can read what's on the screen, take screenshots, tap, swipe and type in your app, all over the same Wi-Fi and dev server you're already using. If it can run terminal commands it can use this, so Claude Code, Codex, Cursor and so on should all be fine.
+
+The taps go through iOS as actual touches instead of just calling your `onPress`, which matters more than I expected, since a button that's covered by something else won't work for the agent either. None of it ends up in your release build.
 
 > [!NOTE]
-> This is an early release. I pulled GhostTap out of my own app, where it worked on my iPhone running iOS 27. I haven't put this packaged version through a device build yet. If something breaks for you, please open an issue and I'll take a look.
+> This is still early. I pulled it out of my own app, where it works on my iPhone (iOS 27), but I haven't run this packaged version through a device build yet, so there might be a rough edge or two. If you hit one, open an issue and I'll have a look.
 
 ## Install
 
-You need an Expo app on SDK 57 or newer, Node 22 or newer, and an iPhone. It won't work in Expo Go, because GhostTap has native code.
+You'll need an Expo app on SDK 57 or newer, Node 22 or newer and an iPhone. Expo Go won't work since there's native code in here, so it has to be a development build.
 
-### The easy way: let your agent do it
+### Let your agent do it
 
-Paste this into your coding agent:
+This is the easiest way, just paste this in and it should handle the rest:
 
 ```text
 Install GhostTap in this Expo app so you can see and use the app on my iPhone.
@@ -47,7 +45,7 @@ Read https://github.com/taibuilds/GhostTap first, then:
 6. Show me what you changed, then ask me before starting an EAS build.
 ```
 
-### By hand
+### Or do it yourself
 
 **1. Install it**
 
@@ -70,7 +68,7 @@ npx expo install expo-dev-client
 eas build --platform ios --profile development
 ```
 
-You only do this once. You need a new build only when GhostTap's native code changes.
+The build is the slow part, but you only need to redo it if GhostTap's native code changes.
 
 **4. Start your dev server and open the app on your phone**
 
@@ -84,10 +82,10 @@ npx expo start --dev-client
 npx ghosttap apps
 ```
 
-You should see your iPhone in the list. If you do, you're done.
+If your iPhone shows up in the list, you're good to go.
 
 <details>
-<summary><b>It's not working?</b></summary>
+<summary><b>If it's not working</b></summary>
 
 <br>
 
@@ -103,7 +101,7 @@ You should see your iPhone in the list. If you do, you're done.
 
 ## Prompts to try
 
-Once your phone shows up in `npx ghosttap apps`, paste any of these into your agent.
+Once your phone shows up in that list, here are a few you can paste into your agent to get a feel for it.
 
 **Try it out**
 
@@ -133,7 +131,7 @@ what it can't do, and how it stays out of my release builds.
 
 ## Make your agent remember it
 
-I keep this in my `AGENTS.md`, so my agent checks its work without me asking. It works in `CLAUDE.md` too:
+I have something like this in my `AGENTS.md` so I don't have to keep asking for it. `CLAUDE.md` works the same way:
 
 ```md
 ## Checking your work on the phone
@@ -150,7 +148,7 @@ Do not buy anything, sign out, delete data or submit forms unless asked.
 
 ## What your agent sees
 
-I made the output short, so it doesn't eat up your agent's context:
+Mostly it works from a plain text version of the screen, because sending a screenshot every time gets expensive:
 
 ```console
 $ npx ghosttap tree
@@ -159,7 +157,7 @@ input "username" value="sam" @219,384 301x59 [focused]
 button "Continue" @197,465 357x59
 ```
 
-From there it can type, tap and look at the result:
+The numbers are where to tap and how big each thing is. From there it can type, tap and take a screenshot to see what happened:
 
 ```console
 $ npx ghosttap type "ghost" --text "username" --clear
@@ -186,7 +184,7 @@ Add `--shot` to take a screenshot after an action, or `--json` for JSON output. 
 
 ## Add your own commands
 
-I use this to let my agent jump straight to a screen instead of tapping its way there:
+Tapping through five screens to reach the one you changed gets old, so you can register your own commands. This is the one I use to jump straight to a screen:
 
 ```js
 if (__DEV__) {
@@ -201,7 +199,7 @@ if (__DEV__) {
 npx ghosttap call open path=settings
 ```
 
-Leave out the leading slash. I learned the hard way that Git Bash on Windows rewrites arguments that start with one.
+Leave out the leading slash if you're on Windows, because Git Bash turns `/settings` into a Windows folder path before the command even sees it, and that one took a bit to figure out.
 
 ## How it works
 
@@ -213,29 +211,29 @@ flowchart LR
   D --> E[Reads the screen or taps]
 ```
 
-Your app already talks to the Expo dev server it was loaded from, so I send commands through that same server. Inside the app, a small native module reads the screen or creates the touch.
+Your app is already connected to the Expo dev server it loaded from, so the commands go through that and there's nothing else to run or pair. On the phone, the native module either reads the screen or creates the touch.
 
 ## What it can't do
 
-I'd rather you know these up front:
+There are a few things worth knowing before you spend a build on it:
 
-- It's iOS only.
-- It only controls your own app. Permission popups, Apple sign-in, the purchase sheet and the keyboard are out of reach.
-- Video, camera and some blur effects can be blank in screenshots.
-- SwiftUI content is missing from `tree`. Your agent can still tap it by position.
-- The app has to be open and the phone unlocked.
-- I use private Apple APIs for the touches, so an iOS update can break them. You get an error message if a needed API is gone.
-- Anyone who can reach your dev server can send commands, so use it on networks you trust.
+- It's iOS only for now
+- It only sees your own app, so permission popups, Apple sign-in, the purchase sheet and the keyboard are out of reach
+- Video, the camera and some blur effects can come out blank in screenshots
+- SwiftUI content doesn't show up in `tree`, though the agent can still tap it by position
+- The app has to be open with the phone unlocked
+- The touches rely on private Apple APIs, so an iOS update could break them (you'll get an error saying what's missing)
+- Anyone who can reach your dev server can send commands too, so I'd stick to networks you trust
 
 ## Is it safe for my App Store build?
 
-Apple doesn't allow private APIs on the App Store, so I added three guards:
+Apple doesn't allow private APIs on the App Store, so I was careful about this part and there are three separate things keeping it out:
 
-1. The native module is only linked in Debug builds.
-2. The native code is wrapped in `#if DEBUG`.
-3. `if (__DEV__)` drops the JavaScript from release bundles.
+1. The native module is only linked in Debug builds
+2. The native code is wrapped in `#if DEBUG`
+3. `if (__DEV__)` drops the JavaScript from release bundles
 
-You can check an `.ipa` yourself. This should print `0`:
+If you want to check an `.ipa` yourself before submitting, this should print `0`:
 
 ```sh
 unzip -p app.ipa 'Payload/*' | grep -ac GhostTapModule
@@ -243,15 +241,15 @@ unzip -p app.ipa 'Payload/*' | grep -ac GhostTapModule
 
 ## Contributing
 
-Issues and pull requests are welcome. To run the tests:
+Issues and pull requests are welcome, especially if you try it on a different iPhone or iOS version than mine. To run the tests:
 
 ```sh
 npm install
 npm test
 ```
 
-They run the CLI and connection code against a fake phone. They don't cover `ios/`, so please try native changes on a real device.
+They use a fake phone, so they cover the CLI and the connection but nothing in `ios/`. If you change the native side, try it on a real device first.
 
 ## License
 
-I released GhostTap under the [MIT license](LICENSE). I adapted `ios/SyntheticTouch.m` from [KIF](https://github.com/kif-framework/KIF), which uses the [Apache License 2.0](licenses/KIF-LICENSE.txt).
+MIT, see [LICENSE](LICENSE). The touch code in `ios/SyntheticTouch.m` is adapted from [KIF](https://github.com/kif-framework/KIF), which is under the [Apache License 2.0](licenses/KIF-LICENSE.txt).
