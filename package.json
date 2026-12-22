@@ -1,0 +1,46 @@
+{
+  "name": "ghosttap",
+  "version": "0.1.0",
+  "description": "Let coding agents see, tap and type in your Expo app on a real iPhone. No cable, no Mac.",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "bin": {
+    "ghosttap": "cli/ghosttap.js"
+  },
+  "files": [
+    "src",
+    "cli",
+    "ios",
+    "licenses",
+    "expo-module.config.json"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "expo",
+    "react-native",
+    "ios",
+    "ai-agent",
+    "testing",
+    "automation"
+  ],
+  "author": "taibuilds",
+  "license": "MIT",
+  "homepage": "https://github.com/taibuilds/ghosttap",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taibuilds/ghosttap.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "expo": ">=57.0.0",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "ws": "^8.18.0"
+  }
+}
